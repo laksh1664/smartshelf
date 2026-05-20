@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartShelf — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1208;
+      --cream: #fdf6e9;
+      --gold: #c8952a;
+      --gold-light: #e8b84b;
+      --rust: #b84c1e;
+      --paper: #f5ecd6;
+      --shadow: rgba(26,18,8,0.18);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: url('building.jpg') center center / cover no-repeat fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Dark overlay on background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 8, 4, 0.55);
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      display: flex;
+      width: min(900px, 95vw);
+      min-height: 520px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px var(--shadow), 0 4px 16px rgba(200,149,42,0.15);
+      animation: rise 0.7s cubic-bezier(.22,.68,0,1.2) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* Left panel */
+    .panel-left {
+      flex: 1;
+      background: var(--ink);
+      padding: 52px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-left::before {
+      content: '📚';
+      position: absolute;
+      font-size: 200px;
+      bottom: -30px;
+      right: -40px;
+      opacity: 0.06;
+      line-height: 1;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.1;
+    }
+
+    .brand-name span { color: var(--gold-light); }
+
+    .tagline {
+      font-size: 13px;
+      color: rgba(253,246,233,0.45);
+      line-height: 1.7;
+      max-width: 220px;
+    }
+
+    .shelf-deco {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .book-spine {
+      width: 18px;
+      border-radius: 3px 3px 0 0;
+      opacity: 0.7;
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    .book-spine:nth-child(1) { height: 64px; background: var(--gold); animation-delay: 0s; }
+    .book-spine:nth-child(2) { height: 80px; background: var(--rust); animation-delay: .3s; }
+    .book-spine:nth-child(3) { height: 52px; background: #5c7a3e; animation-delay: .6s; }
+    .book-spine:nth-child(4) { height: 72px; background: #3a5f8a; animation-delay: .9s; }
+    .book-spine:nth-child(5) { height: 60px; background: #8a3a7a; animation-delay: 1.2s; }
+    .book-spine:nth-child(6) { height: 86px; background: var(--gold-light); animation-delay: 1.5s; }
+
+    @keyframes sway {
+      0%,100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.04); }
+    }
+
+    /* Right panel */
+    .panel-right {
+      width: 380px;
+      background: var(--paper);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid rgba(26,18,8,0.12);
+      margin-bottom: 32px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      background: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(26,18,8,0.4);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--gold);
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: flex; flex-direction: column; gap: 16px; animation: fadeIn .3s ease; }
+
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(26,18,8,0.5);
+    }
+
+    input {
+      padding: 12px 14px;
+      border: 1.5px solid rgba(26,18,8,0.15);
+      border-radius: 8px;
+      background: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,149,42,0.12);
+    }
+
+    .btn-primary {
+      margin-top: 6px;
+      padding: 14px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover { background: var(--gold); color: var(--ink); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      animation: fadeIn .3s ease;
+    }
+
+    .msg.error { background: #fde8e0; color: var(--rust); display: block; }
+    .msg.success { background: #e4f4e0; color: #2d6a20; display: block; }
+
+    @media (max-width: 640px) {
+      .panel-left { display: none; }
+      .panel-right { width: 100%; padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Left decorative panel -->
+    <div class="panel-left">
+      <div class="brand">
+        <span class="brand-tag">Welcome to</span>
+        <h1 class="brand-name">Smart<br><span>Shelf</span></h1>
+        <p class="tagline">Manage books, track issues and returns — all in one place.</p>
+      </div>
+      <div class="shelf-deco">
+        <div class="book-spine"></div>
+        <div class="book-spine"></div>
+        <div class="book-spine"></div>
+        <div class="book-spine"></div>
+        <div class="book-spine"></div>
+        <div class="book-spine"></div>
+      </div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="panel-right">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login -->
+      <div class="form-section active" id="login-section">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-user" placeholder="Enter username" autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password"/>
+        </div>
+        <div class="msg" id="login-msg"></div>
+        <button class="btn-primary" onclick="login()">Sign In →</button>
+      </div>
+
+      <!-- Register -->
+      <div class="form-section" id="register-section">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-user" placeholder="Choose a username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-pass" placeholder="Choose a password"/>
+        </div>
+        <div class="msg" id="reg-msg"></div>
+        <button class="btn-primary" onclick="register()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b,i) =>
+        b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+      document.getElementById('login-section').classList.toggle('active', tab==='login');
+      document.getElementById('register-section').classList.toggle('active', tab==='register');
+    }
+
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + type;
+    }
+
+    async function login() {
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value;
+      if (!username || !password) return showMsg('login-msg', 'Please fill in all fields.', 'error');
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMsg('login-msg', data.error || 'Login failed.', 'error');
+        localStorage.setItem('user', JSON.stringify(data));
+        window.location = 'dashboard.html';
+      } catch {
+        showMsg('login-msg', 'Server error. Is the server running?', 'error');
+      }
+    }
+
+    async function register() {
+      const username = document.getElementById('reg-user').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      if (!username || !password) return showMsg('reg-msg', 'Please fill in all fields.', 'error');
+      if (password.length < 4) return showMsg('reg-msg', 'Password must be at least 4 characters.', 'error');
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMsg('reg-msg', data.error || 'Registration failed.', 'error');
+        showMsg('reg-msg', 'Account created! You can now sign in.', 'success');
+        setTimeout(() => switchTab('login'), 1500);
+      } catch {
+        showMsg('reg-msg', 'Server error. Is the server running?', 'error');
+      }
+    }
+
+    // Allow Enter key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const activeSection = document.querySelector('.form-section.active').id;
+        if (activeSection === 'login-section') login();
+        else register();
+      }
+    });
+  </script>
+</body>
+</html>
